@@ -6,8 +6,8 @@ q = genpath(cd); addpath(q);
 % --- Free-surface grid & wave
 Nx = 256; Ny = 128;
 dx = 0.5; dy = 0.5;
-mx = 4;               % Wavelengths in domain (x)
-Hs = 6;             % Wave height [m] (not significant wave height yet) 
+mx = 2;               % Wavelengths in domain (x)
+Hs = 3;             % Wave height [m] (not significant wave height yet) 
 
 % --- Geometry: sun & sensor
 % Angles in deg: azimuth from +x CCW, elevation above horizontal
@@ -16,9 +16,6 @@ el_sun_deg = 90;
 
 az_sen_deg = 0;
 el_sen_deg = 90;
-
-% --- Glint lobe width 
-sigma0_deg = 3;       % angular width of glint lobe [deg]
 
 %% Part 2: Calculations 
 
@@ -37,6 +34,11 @@ sx = sun_dir(1); sy = sun_dir(2); sz = sun_dir(3);
 % 4) Specular reflection feild + incidence angle
 [kr_x, kr_y, kr_z, theta_i, theta_i_deg] = ...
     specular_field(nx, ny, nz, sun_dir);
+
+% --- Glint lobe width 
+sigma0_deg = sigma0_from_slopes(deta_dx, deta_dy);
+
+fprintf('Estimated sigma_0 from slopes: %.2f deg\n', sigma0_deg);
 
 % 5) Glint weight over entire surface
 glint_weight = glint_weight_from_specular( ...
