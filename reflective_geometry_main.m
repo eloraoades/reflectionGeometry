@@ -4,18 +4,18 @@ q = genpath(cd); addpath(q);
 
 %% Part 1: Define Variables 
 % --- Free-surface grid & wave
-Nx = 256; Ny = 128;
-dx = 0.5; dy = 0.5;
-mx = 2;               % Wavelengths in domain (x)
+Nx = 256; Ny = 64;
+dx = 0.25; dy = 0.25;
+mx = 4;               % Wavelengths in domain (x)
 Hs = 3;             % Wave height [m] (not significant wave height yet) 
 
 % --- Geometry: sun & sensor
 % Angles in deg: azimuth from +x CCW, elevation above horizontal
-az_sun_deg = 10;
-el_sun_deg = 90;
+az_sun_deg = 180;
+el_sun_deg = 75;
 
 az_sen_deg = 0;
-el_sen_deg = 90;
+el_sen_deg = 75;
 
 %% Part 2: Calculations 
 
@@ -36,15 +36,34 @@ sx = sun_dir(1); sy = sun_dir(2); sz = sun_dir(3);
     specular_field(nx, ny, nz, sun_dir);
 
 % --- Glint lobe width 
-sigma0_deg = sigma0_from_slopes(deta_dx, deta_dy);
+%sigma0_deg = sigma0_from_slopes(deta_dx, deta_dy);
 
-fprintf('Estimated sigma_0 from slopes: %.2f deg\n', sigma0_deg);
+%fprintf('Estimated sigma_0 from slopes: %.2f deg\n', sigma0_deg);
+
+sigma0_deg = 5.5;
 
 % 5) Glint weight over entire surface
 glint_weight = glint_weight_from_specular( ...
                     kr_x, kr_y, kr_z, sensor_dir, sigma0_deg);
 
 %% Part 3: Visualisations 
+
+% ---------------------------------------------------------
+% Part 4: Make side-profile GIF of moving vectors
+% ---------------------------------------------------------
+
+[X, Y] = meshgrid(x, y);
+
+gif_name = 'glint_profile.gif';
+
+make_glint_profile_gif( ...
+    X, Y, eta, ...
+    nx, ny, nz, ...
+    kr_x, kr_y, kr_z, ...
+    sun_dir, sensor_dir, ...
+    glint_weight, sigma0_deg, ...
+    gif_name);
+
  
 %% Figure 1: Interactive viewer with sliders for (x,y) point
 
@@ -52,7 +71,7 @@ glint_viewer_1D( ...
     x, y, eta, nx, ny, nz, ...
     kr_x, kr_y, kr_z, ...
     sun_dir, sensor_dir, ...
-    glint_weight, sigma0_deg ...
+   glint_weight, sigma0_deg ...
     );
 
 %% Figure 2: Free surface 
