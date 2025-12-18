@@ -17,20 +17,25 @@ function [x, y, eta] = freeSurface(Nx, Ny, dx, dy, mx, Hs)
 
     % Spatial grids
     Lx = (Nx-1) * dx;
-    Ly = (Ny-1) * dy;
+    %Ly = (Ny-1) * dy;
 
     x  = (0:Nx-1) * dx;
     y  = (0:Ny-1) * dy;
+
+    if rem(Lx, mx)
+        fprintf('Please select a wavenumber that is divisible by: %.2f', Lx);
+    end 
 
     % Wavenumber in x (Nyquist-friendly periodicity)
     kx = 2*pi*mx / Lx;    % [rad/m]
 
     % 2D grids: rows = y, cols = x (MATLAB surf convention)
-    [X, Y] = meshgrid(x, y); %#ok<NASGU>  % Y unused, but we keep it for clarity
 
     % Amplitude: H = 2a
     A = Hs / 2;
 
+    [X, ~] = meshgrid(x, y);
+    
     % Surface: varies in x, constant along y => crests parallel to y
     eta = A * sin(kx .* X);
 end

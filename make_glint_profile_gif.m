@@ -89,7 +89,7 @@ hNorm = plot(ax, ...
 hSun = plot(ax, ...
     [P0x, P0x + Lvec*sun_xz(1)], ...
     [P0z, P0z + Lvec*sun_xz(2)], ...
-    'm-', 'LineWidth', 2);
+    'r-', 'LineWidth', 2);
 
 % Specular reflection vector
 k0_xz = [krx_row(jc0), krz_row(jc0)];
@@ -97,19 +97,21 @@ k0_xz = k0_xz ./ norm(k0_xz);
 hRef = plot(ax, ...
     [P0x, P0x + Lvec*k0_xz(1)], ...
     [P0z, P0z + Lvec*k0_xz(2)], ...
-    'c-', 'LineWidth', 2);
+    'Color', [0.93,0.69,0.13], 'LineStyle', '-', 'LineWidth', 2);
 
 % Sensor vector
 hSens = plot(ax, ...
     [P0x, P0x + Lvec*sens_xz(1)], ...
     [P0z, P0z + Lvec*sens_xz(2)], ...
-    'r-', 'LineWidth', 2);
+    'Color', [0.30,0.75,0.93], 'LineWidth', 2);
 
+set(ax, 'FontSize', 18)
 xlabel(ax,'x [m]');
 ylabel(ax,'\eta [m]');
 grid(ax,'on');
 axis(ax,'equal');
-xlim(ax, [min(x_row), max(x_row)]);
+xlim(ax, [0, 40]);
+%xlim(ax, [min(x_row), max(x_row)]);
 pad = 0.8*Lz;
 ylim(ax, [min(eta_row)-pad, max(eta_row)+(2*pad)]);
 
@@ -184,7 +186,8 @@ for n = 2:numel(jc_list)
     % ---------------------------------------------------------------
 
     legend([hNorm hSens hSun hRef], ...
-           {'n: normal', 'v: view (sensor)', 's: sun','r: reflection'});
+           {'n: normal', 'v: view (sensor)', 's: sun','r: reflection'}, ...
+           'FontSize',14, 'Location','bestoutside');
 
     drawnow;
 
@@ -192,7 +195,7 @@ for n = 2:numel(jc_list)
     frame = getframe(fig);
     [imind, cm] = rgb2ind(frame2im(frame), 256);
     imwrite(imind, cm, gif_filename, 'gif', ...
-            'WriteMode', 'append', 'DelayTime', 0.05);
+            'WriteMode', 'append', 'DelayTime', 0.25);
 end
 
 fprintf('GIF saved to %s\n', gif_filename);
